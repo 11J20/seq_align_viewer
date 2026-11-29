@@ -1,6 +1,6 @@
-# saishōgen — Sequence Alignment Viewer
+# saishōgen
 
-A fast, client-side viewer for pairwise sequence alignments and DNA/RNA sequences.
+A handy tool for interactive bioinformatics sequence viewing and alignment result viewing — right in your browser.
 Built with Svelte + Vite. Works on desktop and mobile (the layout adapts automatically).
 
 ## Getting Started
