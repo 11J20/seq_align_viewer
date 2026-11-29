@@ -13,7 +13,7 @@ export const AA_COLORS = {
   Q: '#E1CBD7', // Pastel Dusty Rose
   E: '#FFDAC1', // Pastel Orange
   G: '#E2F0CB', // Pastel Lime
-  H: '#D4C4FB', // Pastel Lavender
+  H: '#B2DDD8', // Pastel Aqua
   I: '#FFC6FF', // Pastel Magenta
   L: '#BFFCC6', // Pastel Light Green
   K: '#C7CEEA', // Pastel Periwinkle
@@ -21,8 +21,8 @@ export const AA_COLORS = {
   F: '#C5E0DC', // Pastel Sage Green
   P: '#F3E5AB', // Pastel Vanilla
   S: '#E8E8E8', // Pastel Silver
-  T: '#F0E6EF', // Pastel Orchid
-  W: '#DED2F9', // Pastel Violet
+  T: '#DFE5E2', // Pastel Grey Mint
+  W: '#DCCFC0', // Pastel Warm Taupe
   Y: '#FCE1E4', // Pastel Salmon
   V: '#D8F8F8', // Pastel Cyan
 
@@ -30,7 +30,7 @@ export const AA_COLORS = {
   U: '#F0FFF0', // Pastel Honeydew (Selenocysteine)
   O: '#FFF0F5', // Pastel Lavender Blush (Pyrrolysine)
   B: '#FFE4E1', // Pastel Misty Rose (Asparagine / Aspartate)
-  Z: '#E6E6FA', // Pastel Lavender Gray (Glutamine / Glutamate)
+  Z: '#D6D6D6', // Pastel Grey (Glutamine / Glutamate)
   X: '#F5F5DC', // Pastel Beige (Any / Unknown AA)
   J: '#FAF0E6', // Pastel Linen (Leucine / Isoleucine)
 
@@ -62,11 +62,55 @@ export const AA_INFO = {
   U: { name: 'Selenocysteine', code3: 'Sec', group: 'Rare / 21st AA', colorName: 'Pastel Honeydew' },
   O: { name: 'Pyrrolysine', code3: 'Pyl', group: 'Rare / 22nd AA', colorName: 'Pastel Lavender Blush' },
   B: { name: 'Asx (Asp/Asn)', code3: 'Asx', group: 'Ambiguous', colorName: 'Pastel Misty Rose' },
-  Z: { name: 'Glx (Glu/Gln)', code3: 'Glx', group: 'Ambiguous', colorName: 'Pastel Lavender Gray' },
+  Z: { name: 'Glx (Glu/Gln)', code3: 'Glx', group: 'Ambiguous', colorName: 'Pastel Grey' },
   X: { name: 'Any / Unknown', code3: 'Xaa', group: 'Unknown', colorName: 'Pastel Beige' },
   J: { name: 'Xle (Leu/Ile)', code3: 'Xle', group: 'Ambiguous', colorName: 'Pastel Linen' },
   '-': { name: 'Gap', code3: 'Gap', group: 'Indel Gap', colorName: 'Light Gray' }
 };
+
+/**
+ * Nucleotide pastel coding (Linear Genome View)
+ */
+export const NT_STYLES = {
+  A: { bg: '#DDF0DC', text: '#2F6B3C' }, // soft green
+  T: { bg: '#FBE3C8', text: '#9A5B1E' }, // soft peach
+  G: { bg: '#D6D6D6', text: '#4B4B4B' }, // silver
+  C: { bg: '#F6DADA', text: '#8A4A4A' }, // soft rose
+  U: { bg: '#CFE8E0', text: '#2E6B5E' }, // soft teal (RNA)
+};
+
+export const NT_INFO = {
+  A: { name: 'Adenine' },
+  T: { name: 'Thymine' },
+  G: { name: 'Guanine' },
+  C: { name: 'Cytosine' },
+  U: { name: 'Uracil (RNA)' },
+};
+
+/**
+ * Detects whether a sequence is nucleotide (DNA/RNA) rather than protein.
+ * Requires every residue to be A/C/G/T/U/N and at least one T or U.
+ */
+export function isNucleotideSequence(seq) {
+  if (!seq) return false;
+  const letters = seq.replace(/-/g, '').toUpperCase();
+  return letters.length > 0 && /^[ACGTUN]+$/.test(letters) && /[TU]/.test(letters);
+}
+
+/** Residue background color for either nucleotide or protein alphabets */
+export function getSeqResidueColor(char, isNt) {
+  if (!char) return '#FFFFFF';
+  const c = char.toUpperCase();
+  if (isNt) return (NT_STYLES[c] || { bg: '#F1F3F5' }).bg;
+  return getResidueColor(c);
+}
+
+/** Residue text color for either nucleotide or protein alphabets */
+export function getSeqResidueTextColor(char, isNt) {
+  const c = (char || '').toUpperCase();
+  if (isNt) return (NT_STYLES[c] || { text: '#64748B' }).text;
+  return getResidueTextColor(c);
+}
 
 /**
  * Returns background color for an amino acid code

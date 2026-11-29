@@ -402,7 +402,25 @@ function parseFlexiblePairwise(lines, rawText) {
 }
 
 /**
- * Computes consensus/match symbols based on BLOSUM-style rules
+ * Extracts a plain DNA/RNA sequence from raw text (FASTA-aware).
+ * Strips header lines and keeps only ACGTN/U bases.
+ */
+export function extractFastaSequence(text) {
+  if (!text) return '';
+  return text
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('>'))
+    .join('')
+    .toUpperCase()
+    .replace(/[^ACGTUN]/g, '');
+}
+
+/**
+ * Computes consensus/match symbols following standard ClustalW notation:
+ *   '|' identical residue
+ *   ':' strongly conserved substitution  (PAM250 score >= 0.5)
+ *   '.' weakly conserved substitution    (0 < PAM250 score < 0.5)
+ *   ' ' non-conserved substitution or gap
  */
 export function computeMatchSymbols(qSeq, tSeq) {
   let result = '';
@@ -416,52 +434,47 @@ export function computeMatchSymbols(qSeq, tSeq) {
       result += ' ';
     } else if (q === t) {
       result += '|'; // identical
-    } else if (isConservative(q, t)) {
-      result += ':'; // strongly similar
-    } else if (isSemiConservative(q, t)) {
-      result += '.'; // weakly similar
     } else {
-      result += ' '; // mismatch
+      const score = pam250Score(q, t);
+      if (score >= 0.5) result += ':'; // strongly conserved
+      else if (score > 0) result += '.'; // weakly conserved
+      else result += ' '; // non-conserved
     }
   }
   return result;
 }
 
 /**
- * Conservative substitution groups (standard BLOSUM scoring)
+ * Normalized PAM250 substitution scores (raw value / 10, as used by ClustalW).
+ * Positive scores indicate substitutions observed more often than random chance.
  */
-const CONSERVATIVE_GROUPS = [
-  new Set(['S', 'T', 'A']),
-  new Set(['N', 'E', 'Q', 'K']),
-  new Set(['N', 'H', 'Q', 'K']),
-  new Set(['N', 'D', 'E', 'Q']),
-  new Set(['Q', 'H', 'R', 'K']),
-  new Set(['M', 'I', 'L', 'V']),
-  new Set(['M', 'I', 'L', 'F']),
-  new Set(['H', 'Y']),
-  new Set(['F', 'Y', 'W'])
-];
+const PAM250 = {
+  A: { A: 2, R: -2, N: 0, D: 0, C: -2, Q: 0, E: 0, G: 1, H: -1, I: -1, L: -2, K: -1, M: -1, F: -3, P: 1, S: 1, T: 1, W: -6, Y: -3, V: 0 },
+  R: { A: -2, R: 6, N: 0, D: -6, C: -4, Q: 2, E: -4, G: -2, H: -4, I: -2, L: -4, K: 3, M: -2, F: -4, P: -2, S: -1, T: -1, W: 2, Y: -4, V: -2 },
+  N: { A: 0, R: 0, N: 2, D: 2, C: -4, Q: 1, E: 1, G: 0, H: 2, I: -2, L: -3, K: 1, M: -2, F: -3, P: 0, S: 1, T: 0, W: -4, Y: -2, V: -2 },
+  D: { A: 0, R: -6, N: 2, D: 4, C: -5, Q: 2, E: 3, G: 1, H: 1, I: -2, L: -4, K: 0, M: -3, F: -6, P: -1, S: 0, T: 0, W: -7, Y: -4, V: -2 },
+  C: { A: -2, R: -4, N: -4, D: -5, C: 12, Q: -5, E: -5, G: -3, H: -3, I: -2, L: -6, K: -5, M: -5, F: -4, P: -3, S: 0, T: -2, W: -8, Y: 0, V: -2 },
+  Q: { A: 0, R: 2, N: 1, D: 2, C: -5, Q: 4, E: 2, G: -1, H: 3, I: -2, L: -2, K: 1, M: -1, F: -5, P: 0, S: -1, T: -1, W: -5, Y: -4, V: -2 },
+  E: { A: 0, R: -4, N: 1, D: 3, C: -5, Q: 2, E: 4, G: 0, H: 1, I: -2, L: -3, K: 0, M: -2, F: -5, P: -1, S: 0, T: -1, W: -7, Y: -5, V: -2 },
+  G: { A: 1, R: -2, N: 0, D: 1, C: -3, Q: -1, E: 0, G: 5, H: -2, I: -3, L: -4, K: -2, M: -3, F: -5, P: 0, S: 1, T: 0, W: -7, Y: -5, V: -1 },
+  H: { A: -1, R: -4, N: 2, D: 1, C: -3, Q: 3, E: 1, G: -2, H: 6, I: -2, L: -2, K: 0, M: -2, F: -2, P: 0, S: -1, T: -1, W: -3, Y: -2, V: -2 },
+  I: { A: -1, R: -2, N: -2, D: -2, C: -2, Q: -2, E: -2, G: -3, H: -2, I: 5, L: 2, K: -2, M: 2, F: 1, P: -2, S: -1, T: 0, W: -5, Y: -1, V: 4 },
+  L: { A: -2, R: -4, N: -3, D: -4, C: -6, Q: -2, E: -3, G: -4, H: -2, I: 2, L: 6, K: -3, M: 4, F: 2, P: -3, S: -3, T: -2, W: -2, Y: -1, V: 2 },
+  K: { A: -1, R: 3, N: 1, D: 0, C: -5, Q: 1, E: 0, G: -2, H: 0, I: -2, L: -3, K: 5, M: -1, F: -5, P: -1, S: -1, T: 0, W: -4, Y: -4, V: -2 },
+  M: { A: -1, R: -2, N: -2, D: -3, C: -5, Q: -1, E: -2, G: -3, H: -2, I: 2, L: 4, K: -1, M: 6, F: 0, P: -2, S: -1, T: -1, W: -4, Y: -2, V: 2 },
+  F: { A: -3, R: -4, N: -3, D: -6, C: -4, Q: -5, E: -5, G: -5, H: -2, I: 1, L: 2, K: -5, M: 0, F: 9, P: -5, S: -3, T: -3, W: 0, Y: 7, V: -1 },
+  P: { A: 1, R: -2, N: 0, D: -1, C: -3, Q: 0, E: -1, G: 0, H: 0, I: -2, L: -3, K: -1, M: -2, F: -5, P: 6, S: 1, T: 0, W: -6, Y: -5, V: -1 },
+  S: { A: 1, R: -1, N: 1, D: 0, C: 0, Q: -1, E: 0, G: 1, H: -1, I: -1, L: -3, K: -1, M: -1, F: -3, P: 1, S: 3, T: 2, W: -2, Y: -3, V: -1 },
+  T: { A: 1, R: -1, N: 0, D: 0, C: -2, Q: -1, E: -1, G: 0, H: -1, I: 0, L: -2, K: 0, M: -1, F: -3, P: 0, S: 2, T: 3, W: -5, Y: -3, V: 0 },
+  W: { A: -6, R: 2, N: -4, D: -7, C: -8, Q: -5, E: -7, G: -7, H: -3, I: -5, L: -2, K: -4, M: -4, F: 0, P: -6, S: -2, T: -5, W: 17, Y: 0, V: -6 },
+  Y: { A: -3, R: -4, N: -2, D: -4, C: 0, Q: -4, E: -5, G: -5, H: -2, I: -1, L: -1, K: -4, M: -2, F: 7, P: -5, S: -3, T: -3, W: 0, Y: 10, V: -2 },
+  V: { A: 0, R: -2, N: -2, D: -2, C: -2, Q: -2, E: -2, G: -1, H: -2, I: 4, L: 2, K: -2, M: 2, F: -1, P: -1, S: -1, T: 0, W: -6, Y: -2, V: 4 }
+};
 
-const SEMI_CONSERVATIVE_GROUPS = [
-  new Set(['C', 'S', 'A']),
-  new Set(['A', 'T', 'V']),
-  new Set(['S', 'A', 'G']),
-  new Set(['S', 'T', 'N', 'K']),
-  new Set(['S', 'T', 'P', 'A']),
-  new Set(['S', 'G', 'N', 'D']),
-  new Set(['S', 'N', 'D', 'E', 'Q', 'K']),
-  new Set(['N', 'D', 'E', 'Q', 'H', 'K']),
-  new Set(['N', 'E', 'Q', 'H', 'R', 'K']),
-  new Set(['F', 'V', 'L', 'I', 'M']),
-  new Set(['H', 'F', 'Y'])
-];
-
-function isConservative(a, b) {
-  return CONSERVATIVE_GROUPS.some(group => group.has(a) && group.has(b));
-}
-
-function isSemiConservative(a, b) {
-  return SEMI_CONSERVATIVE_GROUPS.some(group => group.has(a) && group.has(b));
+function pam250Score(a, b) {
+  const row = PAM250[a];
+  if (!row || row[b] === undefined) return -1;
+  return row[b] / 10;
 }
 
 /**

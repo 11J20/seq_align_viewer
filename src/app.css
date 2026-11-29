@@ -19,11 +19,11 @@
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d4d4d4;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a3a3a3;
 }
 
 /* Residue cell transitions */
@@ -33,6 +33,56 @@
 .residue-cell:hover {
   transform: translateY(-2px) scale(1.08);
   z-index: 20;
+}
+
+/* Perf: isolate alignment block layout/paint so large grids stay responsive */
+.alignment-block {
+  contain: layout style;
+}
+
+/* Larger, easier-to-grab horizontal scrollbar for alignment blocks */
+.block-scroll {
+  scrollbar-color: #a9a9a9 #d3d3d3;
+}
+.block-scroll::-webkit-scrollbar {
+  height: 14px;
+}
+.block-scroll::-webkit-scrollbar-track {
+  background: #d3d3d3;
+  border-radius: 9999px;
+}
+.block-scroll::-webkit-scrollbar-thumb {
+  background: #a9a9a9;
+  border-radius: 9999px;
+  border: 3px solid #d3d3d3;
+}
+.block-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8f8f8f;
+}
+.dark .block-scroll {
+  scrollbar-color: #a3a3a3 #262626;
+}
+.dark .block-scroll::-webkit-scrollbar-track {
+  background: #262626;
+}
+.dark .block-scroll::-webkit-scrollbar-thumb {
+  background: #a3a3a3;
+  border-color: #262626;
+}
+
+/* Dark mode scrollbars */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #262626;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #525252;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #737373;
 }
 
 /* Print styling for PDF capture */
