@@ -14,7 +14,7 @@
   let visOffStart = 0;
   let visOffEnd = 0;
 
-  let activeHandle = 'start'; // last-dragged slider handle stays on top
+  let activeHandle = 'end'; // Stop handle active by default; Start takes over at the extreme right
   let copied = false;
   let copyTimer = null;
 
@@ -30,6 +30,8 @@
   $: lo = Math.min(cStart, cEnd);
   $: hi0 = Math.max(cStart, cEnd);
   $: hi = hi0 - lo < MIN_GAP ? Math.min(LENGTH, lo + MIN_GAP) : hi0;
+  // When both handles are pushed to the extreme right, hand priority to Start
+  $: if (LENGTH > 0 && $selEnd === LENGTH && $selStart >= LENGTH - MIN_GAP) activeHandle = 'start';
   $: selectedSeq = sequence.slice(lo - 1, hi);
   $: gcCount = (selectedSeq.match(/[GC]/g) || []).length;
   $: gcPercent = selectedSeq.length ? Math.round((gcCount / selectedSeq.length) * 100) : 0;

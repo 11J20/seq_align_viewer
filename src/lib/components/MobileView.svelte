@@ -58,7 +58,7 @@
   let activeTab = 'browse';
   let copied = false;
   let copyTimer = null;
-  let activeHandle = 'start'; // last-dragged slider handle stays on top
+  let activeHandle = 'end'; // Stop handle active by default; Start takes over at the extreme right
 
   async function copySelected() {
     try {
@@ -79,6 +79,8 @@
 
   $: lo = Math.min($selStart, $selEnd);
   $: hi = Math.max($selStart, $selEnd);
+  // When both handles are pushed to the extreme right, hand priority to Start
+  $: if (LENGTH > 0 && hi === LENGTH && lo >= LENGTH - MIN_GAP) activeHandle = 'start';
   $: selectedSeq = sequence.slice(lo - 1, hi);
   $: gcCount = (selectedSeq.match(/[GC]/g) || []).length;
   $: gcPercent = selectedSeq.length ? Math.round((gcCount / selectedSeq.length) * 100) : 0;
@@ -622,8 +624,8 @@
       </div>
 
       {#if viewMode === 'linear'}
-        <!-- Grid: larger centered residue tiles -->
-        <div class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-4 max-h-80 overflow-y-auto px-2 pr-3">
+        <!-- Grid: exactly 6 residue boxes per row, centered -->
+        <div class="mt-4 grid grid-cols-6 gap-x-2 gap-y-4 max-h-80 overflow-y-auto px-2 pr-3 justify-items-center">
           {#each seqArr as ch, idx}
             {@const pos = idx + 1}
             {@const s = ntStyle(ch, isNtSeq)}
