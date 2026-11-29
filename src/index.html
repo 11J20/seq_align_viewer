@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PairWise - Sequence Alignment Viewer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+            colors: {
+              pastel: {
+                pink: '#FFD1DC',
+                blue: '#D6EEFF',
+                mint: '#E8FFD9',
+                coral: '#FFB7B2',
+                yellow: '#FFF1C5',
+                rose: '#E1CBD7',
+                orange: '#FFDAC1',
+                lime: '#E2F0CB',
+                lavender: '#D4C4FB',
+                magenta: '#FFC6FF',
+                green: '#BFFCC6',
+                periwinkle: '#C7CEEA',
+                blush: '#FFECEF',
+                sage: '#C5E0DC',
+                vanilla: '#F3E5AB',
+                silver: '#E8E8E8',
+                orchid: '#F0E6EF',
+                violet: '#DED2F9',
+                salmon: '#FCE1E4',
+                cyan: '#D8F8F8',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- jsPDF & html2canvas for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  </head>
+  <body class="bg-[#FAF9F6] text-slate-700 font-sans antialiased min-h-screen selection:bg-purple-100 selection:text-purple-900">
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
