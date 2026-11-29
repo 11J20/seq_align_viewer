@@ -1,43 +1,44 @@
-# Svelte + Vite
+# saishōgen — Sequence Alignment Viewer
 
-This template should help get you started developing with Svelte in Vite.
+A fast, client-side viewer for pairwise sequence alignments and DNA/RNA sequences.
+Built with Svelte + Vite. Works on desktop and mobile (the layout adapts automatically).
 
-## Recommended IDE Setup
+## Getting Started
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
-
-## Need an official Svelte framework?
-
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
-
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `checkJs` in the JS template?**
-
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```bash
+npm install
+npm run dev
 ```
+
+Open the URL shown in the terminal (e.g. `http://localhost:5173`).
+
+> **Tip:** Start with the pre-loaded samples! Use **Load Samples** (sidebar on desktop,
+> inside *File Input & Source* on mobile) to try the app instantly — no file needed.
+
+## Try It Online
+
+A hosted version is available at **[sav-navy.vercel.app](https://sav-navy.vercel.app)** — no setup required.
+
+## Using the App
+
+1. **Load data** — Upload a file (FASTA, ClustalW `.aln`, EMBOSS `.water`) or pick a
+   pre-loaded sample. Nothing is loaded at launch; you choose what to view.
+2. **Sequence Viewer** — Browse a single sequence as pastel-colored tiles.
+   Tap tiles or drag the selection slider to pick a region; the selected residues
+   show in the *Selected region* card with a copy button.
+3. **Alignment (MSA)** — View pairwise alignments block by block with
+   consensus notation (`|` identical, `:` strongly conserved, `.` weakly conserved),
+   plus identity, similarity, gaps and alignment score.
+4. **Search** — Type a motif in the search bar: matches highlight in alignments,
+   and in the Sequence Viewer a match becomes the selection directly.
+5. **Insights** — Statistics for whatever is loaded (alignment metrics or
+   sequence info like GC content, melting temperature, molecular weight).
+6. **Legends** — Color reference for all amino acids and nucleotides (A, T, G, C, U).
+
+## Features
+
+- 🌗 Dark / light mode toggle (saved between visits)
+- 📱 Responsive: dedicated mobile layout with liquid-glass bars
+- 🔒 100% client-side — your sequences never leave the browser
+
+> **Note:** PDF export is under development.

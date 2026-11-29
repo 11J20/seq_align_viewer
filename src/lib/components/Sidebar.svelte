@@ -299,6 +299,7 @@
       <button
         on:click={onExportPdf}
         disabled={isExportingPdf}
+        title="PDF export is under development"
         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#A9A9A9] hover:bg-[#8f8f8f] dark:bg-neutral-600 dark:hover:bg-neutral-500 text-white shadow-sm transition-all hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
       >
         {#if isExportingPdf}
@@ -312,6 +313,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           <span>Export to PDF</span>
+          <span class="text-[9px] font-semibold uppercase tracking-wider bg-white/25 rounded px-1 py-0.5">Soon</span>
         {/if}
       </button>
     </div>
