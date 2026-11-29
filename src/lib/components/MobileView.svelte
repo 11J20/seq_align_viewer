@@ -622,8 +622,8 @@
       </div>
 
       {#if viewMode === 'linear'}
-        <!-- Grid: fixed-size residue tiles matching the Selected region card -->
-        <div class="mt-4 flex flex-wrap gap-x-2 gap-y-3 max-h-80 overflow-y-auto px-2 pr-3">
+        <!-- Grid: larger centered residue tiles -->
+        <div class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-4 max-h-80 overflow-y-auto px-2 pr-3">
           {#each seqArr as ch, idx}
             {@const pos = idx + 1}
             {@const s = ntStyle(ch, isNtSeq)}
@@ -633,7 +633,7 @@
               class="flex flex-col items-center gap-1 focus:outline-none"
             >
               <span
-                class="w-11 h-12 rounded-2xl flex items-center justify-center text-lg font-bold transition-all relative {inSel ? 'cell-selected' : ''}"
+                class="w-14 h-16 rounded-2xl flex items-center justify-center text-xl font-bold transition-all relative {inSel ? 'cell-selected' : ''}"
                 style="background-color: {s.bg}; color: {s.text};"
               >
                 {ch}
