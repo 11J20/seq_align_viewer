@@ -5,6 +5,7 @@
   import StatsPanel from './lib/components/StatsPanel.svelte';
   import AlignmentViewer from './lib/components/AlignmentViewer.svelte';
   import LegendModal from './lib/components/LegendModal.svelte';
+  import MobileView from './lib/components/MobileView.svelte';
   import { parseAlignment, chunkAlignment } from './lib/parser.js';
   import { SAMPLES } from './lib/sampleData.js';
   import { exportToPdf } from './lib/pdfExport.js';
@@ -109,7 +110,13 @@
   }
 </script>
 
-<div class="min-h-screen bg-[#FAF9F6] flex flex-col selection:bg-purple-100 selection:text-purple-900">
+<!-- Mobile layout (small screens) -->
+<div class="lg:hidden">
+  <MobileView />
+</div>
+
+<!-- Desktop layout -->
+<div class="hidden lg:flex min-h-screen bg-[#FAF9F6] flex-col selection:bg-purple-100 selection:text-purple-900">
   <!-- Top Navigation & Header -->
   <Header
     samples={SAMPLES}
